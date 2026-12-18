@@ -10,6 +10,12 @@ spring:
     openai:
       # Read from the laptop's environment variable, never stored in code
       api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          # $1 / $5 per million tokens; override with OPENAI_MODEL
+          model: ${OPENAI_MODEL:gpt-6.1-terra}
+          # This model only allows function tools on the chat API with reasoning switched off
+          reasoning-effort: ${OPENAI_REASONING_EFFORT:none}
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
 
