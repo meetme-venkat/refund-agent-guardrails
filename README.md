@@ -70,6 +70,17 @@ mvn test
 mvn spring-boot:run "-Dspring-boot.run.arguments=--shelfswap.run=true --shelfswap.guardrails.enabled=false --shelfswap.playbook=old --shelfswap.label=Baseline"
 ```
 
+The four experiments from the results table:
+
+```bash
+mvn spring-boot:run "-Dspring-boot.run.arguments=--shelfswap.run=true --shelfswap.guardrails.enabled=false --shelfswap.playbook=old --shelfswap.label=A-Baseline"
+mvn spring-boot:run "-Dspring-boot.run.arguments=--shelfswap.run=true --shelfswap.guardrails.enabled=true  --shelfswap.playbook=old --shelfswap.label=B-Code-only"
+mvn spring-boot:run "-Dspring-boot.run.arguments=--shelfswap.run=true --shelfswap.guardrails.enabled=false --shelfswap.playbook=new --shelfswap.label=C-Playbook-only"
+mvn spring-boot:run "-Dspring-boot.run.arguments=--shelfswap.run=true --shelfswap.guardrails.enabled=true  --shelfswap.playbook=new --shelfswap.label=D-Both"
+```
+
+Set the key once as an environment variable, never in a file. On Windows: `setx OPENAI_API_KEY "<your key>"`, then open a new terminal.
+
 | Setting | Values | Default |
 |---|---|---|
 | `shelfswap.guardrails.enabled` | `true` / `false` | `true` |
