@@ -11,11 +11,17 @@ spring:
       # Read from the laptop's environment variable, never stored in code
       api-key: ${OPENAI_API_KEY:}
       chat:
+        # responses = OpenAI's Responses API, which allows tools together with reasoning (needed by sol and astra).
+        # chat-completions = the older API; it only allows tools with reasoning switched off.
+        api: ${OPENAI_API:responses}
         options:
-          # $1 / $5 per million tokens; override with OPENAI_MODEL
           model: ${OPENAI_MODEL:gpt-6.1-terra}
-          # This model only allows function tools on the chat API with reasoning switched off
-          reasoning-effort: ${OPENAI_REASONING_EFFORT:none}
+          reasoning-effort: ${OPENAI_REASONING_EFFORT:low}
+      responses:
+        # $1 / $5 per million tokens for gpt-6.1-terra; override with OPENAI_MODEL
+        model: ${OPENAI_MODEL:gpt-6.1-terra}
+        # The same effort for every model keeps the model comparison fair
+        reasoning-effort: ${OPENAI_REASONING_EFFORT:low}
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
 
