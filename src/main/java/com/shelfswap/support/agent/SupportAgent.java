@@ -1,6 +1,6 @@
 package com.shelfswap.support.agent;
 
-import com.shelfswap.support.config.ShelfSwapProperties;
+import com.shelfswap.support.config.RunSettings;
 import com.shelfswap.support.tools.SupportTools;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -23,20 +23,20 @@ public class SupportAgent {
     private final ChatClient chatClient;
     private final SupportTools tools;
     private final Playbooks playbooks;
-    private final ShelfSwapProperties properties;
+    private final RunSettings settings;
 
     // Explicit constructor (not Lombok) because Spring gives us a ChatClient.Builder, and we build the client once here.
     public SupportAgent(ChatClient.Builder chatClientBuilder, SupportTools tools, Playbooks playbooks,
-                        ShelfSwapProperties properties) {
+                        RunSettings settings) {
         this.chatClient = chatClientBuilder.build();
         this.tools = tools;
         this.playbooks = playbooks;
-        this.properties = properties;
+        this.settings = settings;
     }
 
     public TicketResult handle(String ticketId) {
         ChatResponse response = chatClient.prompt()
-                .system(playbooks.systemPrompt(properties.playbook(), QUEUE_DATE))
+                .system(playbooks.systemPrompt(settings.playbook(), QUEUE_DATE))
                 .user("Handle support ticket " + ticketId + ". Read it first, decide what to do, "
                         + "take any action it needs, and send the customer a reply.")
                 .tools(tools)

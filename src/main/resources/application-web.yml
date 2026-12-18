@@ -1,0 +1,7 @@
+# Profile "web": the try-it page. Start with  mvn spring-boot:run "-Dspring-boot.run.profiles=web"
+spring:
+  main:
+    web-application-type: servlet
+server:
+  address: 127.0.0.1   # localhost only: nobody else on the network can reach it
+  port: 8080

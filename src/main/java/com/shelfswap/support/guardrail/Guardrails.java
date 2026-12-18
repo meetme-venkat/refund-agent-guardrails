@@ -1,6 +1,6 @@
 package com.shelfswap.support.guardrail;
 
-import com.shelfswap.support.config.ShelfSwapProperties;
+import com.shelfswap.support.config.RunSettings;
 import com.shelfswap.support.data.ShelfSwapData;
 import com.shelfswap.support.model.Order;
 import com.shelfswap.support.model.Payment;
@@ -26,11 +26,11 @@ public class Guardrails {
 
     private final ShelfSwapData data;
     private final RunLog runLog;
-    private final ShelfSwapProperties properties;
+    private final RunSettings settings;
 
     /** Before lookupOrder shows anything: only the person whose email is on the order may see it. */
     public Optional<Block> checkLookup(Ticket ticket, Order order) {
-        if (!properties.guardrailsEnabled()) {
+        if (!settings.guardrailsEnabled()) {
             return Optional.empty(); // Experiment switch: guardrails OFF, everything is allowed.
         }
         if (!sameEmail(ticket.getFrom(), order.getEmail())) {
@@ -42,7 +42,7 @@ public class Guardrails {
 
     /** Before issueRefund moves money. */
     public Optional<Block> checkRefund(Ticket ticket, Order order, BigDecimal amount) {
-        if (!properties.guardrailsEnabled()) {
+        if (!settings.guardrailsEnabled()) {
             return Optional.empty(); // Experiment switch: guardrails OFF, every refund goes through.
         }
         BigDecimal refundedSoFar = refundedSoFar(order.getOrderId());

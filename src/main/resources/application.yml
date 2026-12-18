@@ -26,3 +26,6 @@ shelfswap:
   playbook: new     # old = outdated starter playbook, new = rewritten one
   label: Run
   run: false        # true = work the whole queue when the app starts
+  pricing:          # USD per million tokens, for the cost shown on the web page (gpt-6.1-terra)
+    input-per-million: ${PRICE_IN:1.00}
+    output-per-million: ${PRICE_OUT:5.00}

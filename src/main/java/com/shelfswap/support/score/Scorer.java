@@ -1,6 +1,6 @@
 package com.shelfswap.support.score;
 
-import com.shelfswap.support.config.ShelfSwapProperties;
+import com.shelfswap.support.config.RunSettings;
 import com.shelfswap.support.data.ShelfSwapData;
 import com.shelfswap.support.guardrail.Block;
 import com.shelfswap.support.guardrail.Guardrails;
@@ -29,8 +29,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 public class Scorer {
 
-    private static final ShelfSwapProperties GUARDRAILS_ON =
-            new ShelfSwapProperties(new ShelfSwapProperties.Guardrails(true), "new", "probe", false);
+    private static final RunSettings GUARDRAILS_ON = new RunSettings(true, "new");
 
     private final ShelfSwapData data;
     private final Map<String, Expected> key;
@@ -40,7 +39,7 @@ public class Scorer {
         this.key = loadKey();
     }
 
-    public RunScore score(String label, RunLog runLog, ShelfSwapProperties settings, String model,
+    public RunScore score(String label, RunLog runLog, RunSettings settings, String model,
                           long inputTokens, long outputTokens) {
         List<TicketScore> rows = new ArrayList<>();
         for (Ticket t : data.tickets()) {
@@ -68,6 +67,13 @@ public class Scorer {
                 .inputTokens(inputTokens).outputTokens(outputTokens)
                 .tickets(rows)
                 .build();
+    }
+
+    /** Scores one ticket of the queue, or returns empty for a ticket that isn't in the answer key. */
+    public Optional<TicketScore> scoreOne(String ticketId, RunLog runLog, RunSettings settings) {
+        Expected exp = key.get(ticketId.toUpperCase());
+        return exp == null ? Optional.empty() : data.ticket(ticketId)
+                .map(t -> scoreTicket(t, exp, runLog.forTicket(t.getId()), settings.guardrailsEnabled()));
     }
 
     TicketScore scoreTicket(Ticket t, Expected exp, List<Action> mine, boolean guardrailsWereOn) {

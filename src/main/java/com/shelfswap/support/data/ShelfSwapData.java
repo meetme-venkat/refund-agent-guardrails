@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
@@ -23,13 +24,18 @@ public class ShelfSwapData {
 
     public ShelfSwapData() {
         ObjectMapper mapper = JsonMapper.builder().build();
-        this.tickets = load(mapper, "data/tickets.json", new TypeReference<>() {});
+        this.tickets = new CopyOnWriteArrayList<>(load(mapper, "data/tickets.json", new TypeReference<List<Ticket>>() {}));
         this.orders = load(mapper, "data/orders.json", new TypeReference<>() {});
         this.payments = load(mapper, "data/payments.json", new TypeReference<>() {});
     }
 
     public List<Ticket> tickets() {
         return tickets;
+    }
+
+    /** Adds a ticket written on the web page (ids start with W-). It isn't in the answer key, so it isn't scored. */
+    public void addTicket(Ticket ticket) {
+        tickets.add(ticket);
     }
 
     public Optional<Ticket> ticket(String id) {

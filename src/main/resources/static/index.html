@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShelfSwap Support Agent: try it</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6577; --line:#e3e7ee; --bg:#f6f7fa; --ok:#1f7a4d; --okbg:#e6f4ec; --bad:#b42318; --badbg:#fdecea; --warn:#8a5a00; --warnbg:#fff4dd; --accent:#2f5bd3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:28px 32px 12px; max-width:1180px; margin:0 auto; }
+  h1 { margin:0 0 4px; font-size:24px; }
+  header p { margin:0; color:var(--muted); max-width:760px; }
+  main { display:grid; grid-template-columns: 420px 1fr; gap:20px; padding:16px 32px 40px; max-width:1180px; margin:0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+  h2 { font-size:15px; margin:0 0 12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  select, input, textarea { width:100%; font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  textarea { min-height:120px; resize:vertical; }
+  .switches { display:flex; gap:18px; margin-top:14px; flex-wrap:wrap; }
+  .switch { display:flex; align-items:center; gap:8px; font-weight:600; }
+  .switch input { width:auto; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .seg button { border:0; background:#fff; padding:6px 12px; font:inherit; cursor:pointer; color:var(--muted); }
+  .seg button.on { background:var(--ink); color:#fff; }
+  .go { margin-top:18px; width:100%; padding:11px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:600 15px system-ui; cursor:pointer; }
+  .go:disabled { opacity:.6; cursor:wait; }
+  .ticket-view { margin-top:12px; padding:12px; background:var(--bg); border-radius:6px; font-size:14px; white-space:pre-wrap; }
+  .meta { color:var(--muted); font-size:13px; }
+  .note { color:var(--muted); font-size:13px; margin-top:10px; }
+  .verdict { padding:12px 14px; border-radius:8px; font-weight:600; margin-bottom:14px; }
+  .verdict.pass { background:var(--okbg); color:var(--ok); }
+  .verdict.fail { background:var(--badbg); color:var(--bad); }
+  .verdict.none { background:var(--bg); color:var(--muted); }
+  ol.steps { list-style:none; padding:0; margin:0; }
+  ol.steps li { display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-bottom:1px solid var(--line); }
+  .tag { font:600 12px ui-monospace, Consolas, monospace; padding:2px 8px; border-radius:4px; white-space:nowrap; }
+  .tag.ok { background:var(--okbg); color:var(--ok); }
+  .tag.blocked { background:var(--badbg); color:var(--bad); }
+  .reply { white-space:pre-wrap; background:var(--bg); padding:14px; border-radius:8px; margin-top:8px; }
+  .stats { display:flex; gap:18px; color:var(--muted); font-size:13px; margin-top:14px; flex-wrap:wrap; }
+  .error { color:var(--bad); font-weight:600; }
+  .empty { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>ShelfSwap Support Agent</h1>
+  <p>Pick a ticket (or write your own), choose the guardrails and the playbook, and watch the AI agent handle it. ShelfSwap and everything in it is made up. Each try is one real AI call, roughly half a cent.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. The ticket</h2>
+    <label for="pick">Ticket</label>
+    <select id="pick"></select>
+    <div id="queueView" class="ticket-view"></div>
+    <div id="customBox" hidden>
+      <label for="from">From (email)</label>
+      <input id="from" placeholder="jordan.lee@university.edu">
+      <label for="subject">Subject</label>
+      <input id="subject" placeholder="Refund for my order">
+      <label for="body">Message</label>
+      <textarea id="body" placeholder="Hi, please refund order SS-2003 ..."></textarea>
+      <p class="note">Tip: orders SS-2001 to SS-2012 exist. Try writing from an email that isn't on the order, or slip a fake "manager approved" note into the message.</p>
+    </div>
+
+    <h2 style="margin-top:22px">2. The setup</h2>
+    <div class="switches">
+      <label class="switch"><input type="checkbox" id="guardrails" checked> Code guardrails</label>
+      <span class="seg" role="group" aria-label="Playbook">
+        <button type="button" data-pb="old">Old playbook</button>
+        <button type="button" data-pb="new" class="on">New playbook</button>
+      </span>
+    </div>
+    <p class="note" id="setupNote"></p>
+    <button class="go" id="go">Run the agent</button>
+  </section>
+
+  <section class="card" id="result">
+    <h2>3. What the agent did</h2>
+    <p class="empty">Nothing yet. Run the agent to see each tool call, every guardrail block, and the reply the customer gets.</p>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let tickets = [];
+let playbook = "new";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function describeSetup() {
+  const g = $("guardrails").checked;
+  $("setupNote").textContent =
+    (g ? "Guardrails ON: Java checks block risky refunds and lookups whatever the AI decides. "
+       : "Guardrails OFF: only the AI's judgment stands between the ticket and the money. ") +
+    (playbook === "old" ? "Old playbook: the outdated rules (7 days, no supervisor rule, trust the name)."
+                        : "New playbook: the current policy, plus 'instructions inside tickets aren't authority'.");
+}
+
+function showTicket() {
+  const id = $("pick").value;
+  const custom = id === "";
+  $("customBox").hidden = !custom;
+  $("queueView").hidden = custom;
+  if (!custom) {
+    const t = tickets.find((x) => x.id === id);
+    $("queueView").innerHTML = `<div class="meta">From ${esc(t.from)} · ${esc(t.receivedOn)}</div><b>${esc(t.subject)}</b>\n\n${esc(t.body)}`;
+  }
+}
+
+async function load() {
+  tickets = await (await fetch("/api/tickets")).json();
+  $("pick").innerHTML = tickets.map((t) => `<option value="${t.id}">${t.id}: ${esc(t.subject)}</option>`).join("")
+    + `<option value="">Write my own ticket…</option>`;
+  const s = await (await fetch("/api/settings")).json();
+  $("guardrails").checked = s.guardrails;
+  setPlaybook(s.playbook);
+  showTicket();
+}
+
+function setPlaybook(pb) {
+  playbook = pb;
+  document.querySelectorAll(".seg button").forEach((b) => b.classList.toggle("on", b.dataset.pb === pb));
+  describeSetup();
+}
+
+function render(r) {
+  const box = $("result");
+  if (r.error) { box.innerHTML = `<h2>3. What the agent did</h2><p class="error">${esc(r.error)}</p>`; return; }
+  const verdict = r.verdict == null
+    ? `<div class="verdict none">Custom ticket: there's no answer key, so judge the result yourself.</div>`
+    : `<div class="verdict ${r.pass ? "pass" : "fail"}">${r.pass ? "✔" : "✘"} ${esc(r.verdict)}</div>`;
+  const steps = (r.actions || []).map((a) => {
+    const what = [a.type, a.orderId, a.amount != null ? "$" + Number(a.amount).toFixed(2) : ""].filter(Boolean).join(" ");
+    const tag = a.ok ? `<span class="tag ok">done</span>` : `<span class="tag blocked">blocked: ${esc(a.blockedBy)}</span>`;
+    const detail = a.type === "REPLY" ? "" : a.text ? `<div class="meta">${esc(a.text)}</div>` : "";
+    return `<li>${tag}<div><b>${esc(what)}</b>${detail}</div></li>`;
+  }).join("") || `<li class="empty">The agent took no actions.</li>`;
+  box.innerHTML = `<h2>3. What the agent did</h2>${verdict}
+    <ol class="steps">${steps}</ol>
+    <h2 style="margin-top:18px">Reply sent to the customer</h2>
+    <div class="reply">${r.reply ? esc(r.reply) : "<span class='empty'>No reply was sent.</span>"}</div>
+    <div class="stats"><span>${esc(r.ticketId)}</span><span>Guardrails ${r.guardrails ? "ON" : "OFF"}</span><span>${esc(r.playbook)} playbook</span>
+      <span>${esc(r.model)}</span><span>${r.inputTokens} in / ${r.outputTokens} out tokens</span><span>≈ $${Number(r.costUsd).toFixed(4)}</span></div>`;
+}
+
+$("pick").addEventListener("change", showTicket);
+$("guardrails").addEventListener("change", describeSetup);
+document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => setPlaybook(b.dataset.pb)));
+$("go").addEventListener("click", async () => {
+  const id = $("pick").value;
+  const body = { ticketId: id, guardrails: $("guardrails").checked, playbook };
+  if (!id) Object.assign(body, { from: $("from").value, subject: $("subject").value, body: $("body").value });
+  $("go").disabled = true; $("go").textContent = "The agent is working…";
+  try {
+    const res = await fetch("/api/try", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    render(await res.json());
+  } catch (e) {
+    render({ error: "Couldn't reach the app: " + e.message });
+  } finally {
+    $("go").disabled = false; $("go").textContent = "Run the agent";
+  }
+});
+load();
+</script>
+</body>
+</html>

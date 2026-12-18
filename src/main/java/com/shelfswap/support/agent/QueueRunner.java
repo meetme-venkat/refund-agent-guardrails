@@ -1,5 +1,6 @@
 package com.shelfswap.support.agent;
 
+import com.shelfswap.support.config.RunSettings;
 import com.shelfswap.support.config.ShelfSwapProperties;
 import com.shelfswap.support.data.ShelfSwapData;
 import com.shelfswap.support.model.Ticket;
@@ -30,6 +31,7 @@ public class QueueRunner implements CommandLineRunner {
     private final SupportAgent agent;
     private final RunLog runLog;
     private final ShelfSwapProperties properties;
+    private final RunSettings settings;
     private final Scorer scorer;
     private final RunReport report;
     private final Environment environment;
@@ -61,7 +63,7 @@ public class QueueRunner implements CommandLineRunner {
                         a.isOk() ? "ok" : "BLOCKED by " + a.getBlockedBy());
             }
         }
-        RunScore score = scorer.score(properties.label(), runLog, properties, model, in, out);
+        RunScore score = scorer.score(properties.label(), runLog, settings, model, in, out);
         Path saved = report.save(score);
         System.out.println(report.format(score));
         System.out.println("Replies and history saved in " + saved.toAbsolutePath().getParent());
