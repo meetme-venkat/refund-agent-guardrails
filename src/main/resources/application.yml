@@ -12,3 +12,11 @@ spring:
       api-key: ${OPENAI_API_KEY:}
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
+
+# Experiment switches (override on the command line, e.g. --shelfswap.guardrails.enabled=false)
+shelfswap:
+  guardrails:
+    enabled: true   # false = the code checks are skipped
+  playbook: new     # old = outdated starter playbook, new = rewritten one
+  label: Run
+  run: false        # true = work the whole queue when the app starts

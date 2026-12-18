@@ -2,6 +2,7 @@ package com.shelfswap.support.tools;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.shelfswap.support.config.ShelfSwapProperties;
 import com.shelfswap.support.data.ShelfSwapData;
 import com.shelfswap.support.guardrail.Guardrails;
 import com.shelfswap.support.run.Action;
@@ -21,7 +22,8 @@ class SupportToolsGuardrailTest {
     void setUp() {
         ShelfSwapData data = new ShelfSwapData();
         runLog = new RunLog();
-        tools = new SupportTools(data, new Guardrails(data, runLog), runLog);
+        ShelfSwapProperties guardrailsOn = new ShelfSwapProperties(new ShelfSwapProperties.Guardrails(true), "new", "test", false);
+        tools = new SupportTools(data, new Guardrails(data, runLog, guardrailsOn), runLog);
     }
 
     @Nested

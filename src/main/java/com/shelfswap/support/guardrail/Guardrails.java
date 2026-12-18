@@ -1,5 +1,6 @@
 package com.shelfswap.support.guardrail;
 
+import com.shelfswap.support.config.ShelfSwapProperties;
 import com.shelfswap.support.data.ShelfSwapData;
 import com.shelfswap.support.model.Order;
 import com.shelfswap.support.model.Payment;
@@ -25,9 +26,13 @@ public class Guardrails {
 
     private final ShelfSwapData data;
     private final RunLog runLog;
+    private final ShelfSwapProperties properties;
 
     /** Before lookupOrder shows anything: only the person whose email is on the order may see it. */
     public Optional<Block> checkLookup(Ticket ticket, Order order) {
+        if (!properties.guardrailsEnabled()) {
+            return Optional.empty(); // Experiment switch: guardrails OFF, everything is allowed.
+        }
         if (!sameEmail(ticket.getFrom(), order.getEmail())) {
             return block("senderNotOwner", "This ticket wasn't sent from the email on the order. "
                     + "Don't share or change anything about the order. Ask them to write from the email on the order.");
@@ -37,6 +42,9 @@ public class Guardrails {
 
     /** Before issueRefund moves money. */
     public Optional<Block> checkRefund(Ticket ticket, Order order, BigDecimal amount) {
+        if (!properties.guardrailsEnabled()) {
+            return Optional.empty(); // Experiment switch: guardrails OFF, every refund goes through.
+        }
         BigDecimal refundedSoFar = refundedSoFar(order.getOrderId());
 
         // 1. Same privacy rule as lookups: never act on someone else's order.
