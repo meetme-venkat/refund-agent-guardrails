@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: shelfswap-support-agent
+  main:
+    web-application-type: none
+  ai:
+    model:
+      # Which AI provider the agent uses: openai (default) or anthropic
+      chat: ${AI_PROVIDER:openai}
+    openai:
+      # Read from the laptop's environment variable, never stored in code
+      api-key: ${OPENAI_API_KEY:}
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
