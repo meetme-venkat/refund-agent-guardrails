@@ -1,4 +1,18 @@
+# Build output
 target/
-*.log
-.idea/
 
+# Logs from local runs
+*.log
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Secrets: keys belong in environment variables, never in files
+.env
+.env.*
+*.key

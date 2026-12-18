@@ -12,10 +12,10 @@
     </parent>
 
     <groupId>com.shelfswap</groupId>
-    <artifactId>shelfswap-support-agent</artifactId>
+    <artifactId>refund-agent-guardrails</artifactId>
     <version>0.1.0</version>
-    <name>ShelfSwap Support Agent</name>
-    <description>An AI support agent for a made-up textbook rental company, with code guardrails</description>
+    <name>Refund Agent Guardrails</name>
+    <description>An AI customer-refund support agent with code guardrails, tested with and without them</description>
 
     <properties>
         <java.version>21</java.version>

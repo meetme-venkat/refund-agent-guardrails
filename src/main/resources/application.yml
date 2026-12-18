@@ -1,6 +1,6 @@
 spring:
   application:
-    name: shelfswap-support-agent
+    name: refund-agent-guardrails
   main:
     web-application-type: none
   ai:
