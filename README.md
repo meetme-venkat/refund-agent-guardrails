@@ -150,6 +150,10 @@ Why the Responses API: OpenAI's newer models (`gpt-6.2-sol`, `gpt-6.3-astra`) on
 - `TryControllerTest`: the web API with a stand-in AI that always tries the risky refund. Guardrails on blocks it, off pays twice, and the switch only lasts one request.
 - `ScorerTest`, `PlaybooksTest`, `ApplicationWiringTest`, `ShelfSwapDataTest`.
 
+## Use it as an agent skill
+
+[`skills/spring-ai-tool-guardrails`](skills/spring-ai-tool-guardrails/SKILL.md) packages the pattern as a skill for Claude Code, Codex or Cursor: a step-by-step procedure and review checklist for putting Java guardrails in front of every Spring AI tool that moves money or shows customer data. Its `templates/` folder is a production-hardened version of this code (caller bound through `ToolContext`, refund ledger with row lock and idempotency key, fail-closed checks, audit log, no runtime off switch) with 16 tests: `cd skills/spring-ai-tool-guardrails/templates && mvn test`.
+
 ## Background
 
 Based on the Handshake Learn mission *Agent Guardrails: Build a Support Agent That Handles Refunds Safely*, which runs the same experiment with Claude Code as the agent (Baseline 3/8 → 8/8). This project rebuilds it as a standalone Java codebase, so each piece (tools, guardrails, prompts, scoring) is visible and testable, and extends it with the on/off matrix, a model comparison and a web page.
